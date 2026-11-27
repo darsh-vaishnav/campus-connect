@@ -3266,3 +3266,10 @@ updateNetworkStatus();
 
 // Start the app on the Login screen
 renderApp();
+
+// Cycle the two campus photos on the mobile dashboard every five seconds.
+window.setInterval(function () {
+  if (appState.authScreen || appState.role !== 's' || appState.page !== 'dash' || !window.matchMedia('(max-width: 800px)').matches) return;
+  appState.mobSlide = (appState.mobSlide + 1) % 2;
+  renderApp();
+}, 5000);

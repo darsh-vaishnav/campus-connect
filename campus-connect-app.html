@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campus Connect</title>
+
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Banner shown automatically when internet connection is lost -->
+  <div id="offline-banner" class="offline-banner" role="status">
+    You’re offline. Changes will sync when you reconnect.
+  </div>
+
+  <!-- Main application layout: Left Sidebar + Right Content Area -->
+  <div class="app-layout">
+
+    <!-- Left Navigation Sidebar (filled dynamically by JavaScript) -->
+    <aside id="sidebar" aria-label="Main navigation"></aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation"></button>
+
+    <!-- Right Side: Top Bar + Page Body -->
+    <main>
+      <header class="topbar">
+        <button class="btn small menu-btn" id="menu-btn" aria-label="Open menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="topbar-search">
+          <svg class="topbar-search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="campus-search" type="search" placeholder="Search campus..." aria-label="Search campus">
+        </div>
+        <span class="spacer"></span>
+
+        <span class="workspace-control" id="workspace-control" hidden>
+          <label for="role-select" class="muted topbar-label">Workspace</label>
+          <select id="role-select" aria-label="Role switcher">
+            <option value="s">Student</option>
+            <option value="f">Faculty</option>
+            <option value="a">Admin</option>
+          </select>
+        </span>
+
+        <button class="btn small alerts-btn" id="alerts-btn" aria-label="Notifications">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span>Alerts</span>
+        </button>
+      </header>
+
+      <!-- Active page content goes inside here -->
+      <div class="page-content" id="page-content" tabindex="-1"></div>
+    </main>
+
+  </div>
+
+  <!-- Mobile-only quick navigation; populated according to the active workspace. -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+
+  <!-- Floating toast message area (bottom-right corner) -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Pinned Corner Profile Widget (visible after login) -->
+  <div class="profile-corner" id="profile-corner">
+    <button class="profile-trigger" id="profile-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
+      <span class="profile-avatar" id="profile-avatar">AS</span>
+      <span class="profile-trigger-info">
+        <span class="profile-trigger-name" id="profile-trigger-name">Aarav Shah</span>
+        <span class="profile-trigger-role" id="profile-trigger-role">Student</span>
+      </span>
+      <span class="profile-caret" aria-hidden="true">▾</span>
+    </button>
+    <nav class="profile-menu" id="profile-menu" aria-label="Profile options"></nav>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>

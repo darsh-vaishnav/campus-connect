@@ -255,6 +255,11 @@ main {
   gap: 7px;
 }
 
+.alerts-btn svg {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
 .topbar-search input {
   min-height: 38px;
   padding: 6px 12px 6px 32px;
@@ -1596,6 +1601,17 @@ tbody tr:hover td {
   cursor: pointer;
 }
 
+.mob-expand-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .mob-campus-banner {
   border-radius: 14px;
   overflow: hidden;
@@ -2231,6 +2247,10 @@ main { min-width: 0; }
 .mobile-app-intro { display: none; }
 
 @media (max-width: 800px) {
+  body.mobile-menu-open .mobile-bottom-nav {
+    display: none;
+  }
+
   body.mobile-menu-open { overflow: hidden; overscroll-behavior: none; }
   body.mobile-menu-open main,
   body.mobile-menu-open .app-layout { touch-action: none; }

@@ -1165,7 +1165,7 @@ const PAGE_VIEWS = {
               <button class="dash-hero-btn" data-act="goTo" data-arg="ev">Explore campus events →</button>
             </div>
             <div class="dash-uni-frame">
-              <img class="dash-uni-img" src="assets/university-campus.jpg" alt="Swaminarayan University main gate">
+              <img class="dash-uni-img" src="assets/swaminarayan-university-gate.jpeg" alt="Swaminarayan University main gate">
               <div class="dash-uni-caption">
                 <span>Swaminarayan University</span>
                 <span>Main Campus</span>
@@ -1251,12 +1251,8 @@ const PAGE_VIEWS = {
       ` : '';
 
       const slideContentHtml = appState.mobSlide === 0
-        ? `<img src="assets/university-campus.jpg" alt="Swaminarayan University main gate">`
-        : `<div class="mob-slide-alt">
-             <div style="font-size: 11px; font-weight: 800; opacity: 0.85">CAMPUS UPDATE</div>
-             <div style="font-size: 18px; font-weight: 800; margin: 6px 0">${escapeHtml(groupAnnouncements[groupAnnouncements.length - 1].title)}</div>
-             <div style="font-size: 13px; opacity: 0.92">${escapeHtml(groupAnnouncements[groupAnnouncements.length - 1].message)}</div>
-           </div>`;
+        ? `<img src="assets/swaminarayan-university-gate.jpeg" alt="Swaminarayan University main gate">`
+        : `<img src="assets/swaminarayan-university-campus.webp" alt="Swaminarayan University campus buildings and grounds">`;
 
       const mobileDashboardHtml = `
         <div class="mob-dashboard">
@@ -1282,7 +1278,7 @@ const PAGE_VIEWS = {
           <div class="mob-expand-row">
             <span class="mob-expand-line"></span>
             <button class="mob-expand-btn" data-act="toggleMobileShortcuts" aria-label="Toggle quick shortcuts">
-              ${appState.mobShortcutsOpen ? '⌃' : '⌄'}
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>
             </button>
             <span class="mob-expand-line"></span>
           </div>
@@ -1290,7 +1286,7 @@ const PAGE_VIEWS = {
           <div class="mob-campus-banner">${slideContentHtml}</div>
           <div class="mob-dots">
             <button class="mob-dot ${appState.mobSlide === 0 ? 'active' : ''}" data-act="setMobileSlide" data-arg="0" aria-label="University photo slide"></button>
-            <button class="mob-dot ${appState.mobSlide === 1 ? 'active' : ''}" data-act="setMobileSlide" data-arg="1" aria-label="Campus update slide"></button>
+            <button class="mob-dot ${appState.mobSlide === 1 ? 'active' : ''}" data-act="setMobileSlide" data-arg="1" aria-label="University campus photo slide"></button>
           </div>
 
           <div class="mob-att-row">
@@ -1320,7 +1316,7 @@ const PAGE_VIEWS = {
           </div>
 
           <div class="mob-quote-banner">
-            <img src="assets/university-campus.jpg" alt="" aria-hidden="true">
+            <img src="assets/swaminarayan-university-gate.jpeg" alt="" aria-hidden="true">
             <span>Don’t wish for it. Work for it.</span>
           </div>
         </div>
@@ -1348,7 +1344,7 @@ const PAGE_VIEWS = {
             <button class="dash-hero-btn" data-act="goTo" data-arg="mark">Mark attendance →</button>
           </div>
           <div class="dash-uni-frame">
-            <img class="dash-uni-img" src="assets/university-campus.jpg" alt="Swaminarayan University main gate">
+            <img class="dash-uni-img" src="assets/swaminarayan-university-gate.jpeg" alt="Swaminarayan University main gate">
             <div class="dash-uni-caption">
               <span>Swaminarayan University</span>
               <span>Main Campus</span>
@@ -1385,7 +1381,7 @@ const PAGE_VIEWS = {
           <button class="dash-hero-btn" data-act="goTo" data-arg="stu">Manage students →</button>
         </div>
         <div class="dash-uni-frame">
-          <img class="dash-uni-img" src="assets/university-campus.jpg" alt="Swaminarayan University main gate">
+          <img class="dash-uni-img" src="assets/swaminarayan-university-gate.jpeg" alt="Swaminarayan University main gate">
           <div class="dash-uni-caption">
             <span>Swaminarayan University</span>
             <span>Main Campus</span>

@@ -2211,6 +2211,71 @@ main { min-width: 0; }
   display: none;
 }
 
+/* Assignment cards keep deadlines easy to scan on both desktop and mobile. */
+.assignment-heading { margin-bottom: 16px; }
+.assignment-heading p { margin: 4px 0 0; }
+.assignment-list { display: grid; gap: 12px; }
+.assignment-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+.assignment-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.assignment-card h2 { margin-top: 3px; }
+.assignment-subject { color: var(--primary); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.assignment-deadline { margin: 14px 0; color: var(--text-muted); }
+
+/* Mobile welcome animation and drawer scroll lock. */
+.mobile-app-intro { display: none; }
+
+@media (max-width: 800px) {
+  body.mobile-menu-open { overflow: hidden; overscroll-behavior: none; }
+  body.mobile-menu-open main,
+  body.mobile-menu-open .app-layout { touch-action: none; }
+  body.mobile-menu-open aside { touch-action: pan-y; }
+
+  .mobile-app-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    gap: 14px;
+    color: var(--text);
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.02);
+    transition: opacity .35s ease, transform .35s ease, visibility .35s;
+  }
+  .mobile-app-intro.visible { opacity: 1; visibility: visible; transform: scale(1); }
+  .mobile-app-intro.leaving { opacity: 0; transform: scale(1.04); }
+  .mobile-app-intro-mark {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    border-radius: 22px;
+    color: var(--primary-text);
+    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--primary) 35%, transparent);
+    font-weight: 900;
+    font-size: 22px;
+    animation: intro-pop .55s cubic-bezier(.2,.9,.2,1) both;
+  }
+  .mobile-app-intro-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; }
+  .mobile-app-intro-loader { width: 92px; height: 3px; overflow: hidden; border-radius: 99px; background: var(--border); }
+  .mobile-app-intro-loader span { display: block; width: 45%; height: 100%; border-radius: inherit; background: var(--primary); animation: intro-load .85s ease-in-out infinite; }
+  .assignment-card { padding: 16px; }
+  .assignment-card-top { flex-direction: column; }
+}
+
+@keyframes intro-pop { from { opacity: 0; transform: scale(.65) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes intro-load { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
+
 @media (max-width: 800px) {
   .page-content {
     padding-bottom: 92px;

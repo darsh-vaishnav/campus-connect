@@ -258,6 +258,8 @@ const appState = {
   profileMenuOpen: false,     // Corner profile menu state
   mobShortcutsOpen: false,    // Mobile dashboard expanded shortcut grid
   mobSlide: 0,                // Mobile campus photo carousel slide
+  mobileIntroSeen: false,     // Mobile welcome animation has played
+  notificationsRead: false,   // Notification centre state for this session
   studentPage: 1,
   studentSearch: '',
   studentSort: 'name'
@@ -580,8 +582,14 @@ const studentProjects = [
 ];
 
 let facultyAssignments = [
-  { title: 'OS Lab 2', due: '02 Dec', submissions: 14, graded: 0 },
-  { title: 'DBMS Quiz 3', due: '05 Dec', submissions: 40, graded: 40 }
+  { title: 'OS Lab 2', subject: 'Operating Systems', due: '2026-12-02', submissions: 14, graded: 0 },
+  { title: 'DBMS Quiz 3', subject: 'Database Systems', due: '2026-12-05', submissions: 40, graded: 40 }
+];
+
+let notifications = [
+  'Library hours extended for exams.',
+  'Operating Systems moved to Room A-102.',
+  'Leave L-104 was approved.'
 ];
 
 let feeReconciliation = [
@@ -654,6 +662,7 @@ const NAV_MENUS = {
     ['dash', 'Dashboard'],
     ['results', 'Results'],
     ['att', 'Attendance'],
+    ['asg', 'Assignments'],
     ['fee', 'Fees'],
     ['leave', 'Leave'],
     ['tt', 'Timetable'],
@@ -686,6 +695,7 @@ const NAV_MENUS = {
     ['evt', 'Events'],
     ['tte', 'Timetable'],
     ['rep', 'Reports'],
+    ['asg', 'Assignments'],
     ['aud', 'Audit log'],
     ['pop', 'Alert library'],
     ['set', 'Settings'],
@@ -757,6 +767,7 @@ function setMobileSidebarOpen(isOpen) {
   const backdrop = getElement('#sidebar-backdrop');
   if (sidebar) sidebar.classList.toggle('open', isOpen);
   if (backdrop) backdrop.classList.toggle('open', isOpen);
+  document.body.classList.toggle('mobile-menu-open', isOpen);
 }
 
 function renderMobileBottomNav() {
@@ -764,7 +775,7 @@ function renderMobileBottomNav() {
   if (!navEl) return;
 
   const shortcutsByRole = {
-    s: [['dash', 'Home'], ['results', 'Results'], ['att', 'Attendance'], ['ann', 'Updates']],
+    s: [['dash', 'Home'], ['results', 'Results'], ['asg', 'Assignments'], ['ann', 'Updates']],
     f: [['dash', 'Home'], ['mark', 'Attendance'], ['asg', 'Assignments'], ['ann', 'Updates']],
     a: [['dash', 'Home'], ['stu', 'Students'], ['rep', 'Reports'], ['ann', 'Updates']]
   };
@@ -886,6 +897,18 @@ function renderApp() {
   getElement('#page-content').innerHTML = viewRenderer();
   bindPageEvents();
   getElement('#role-select').value = appState.role;
+  showMobileIntro();
+}
+
+function showMobileIntro() {
+  const intro = getElement('#mobile-app-intro');
+  if (!intro || appState.mobileIntroSeen || !window.matchMedia('(max-width: 800px)').matches) return;
+  appState.mobileIntroSeen = true;
+  intro.classList.add('visible');
+  window.setTimeout(function () {
+    intro.classList.add('leaving');
+    window.setTimeout(function () { intro.classList.remove('visible', 'leaving'); }, 380);
+  }, 900);
 }
 
 function bindPageEvents() {
@@ -1816,6 +1839,32 @@ const PAGE_VIEWS = {
     `;
   },
 
+  // --- Student Views ---
+  's:asg': function () {
+    const assignments = facultyAssignments.slice().sort(function (a, b) {
+      return new Date(a.due) - new Date(b.due);
+    });
+    const today = new Date('2026-11-27T00:00:00');
+    const assignmentCards = assignments.map(function (assignment) {
+      const dueDate = new Date(assignment.due + 'T00:00:00');
+      const daysLeft = Math.ceil((dueDate - today) / 86400000);
+      const deadlineLabel = daysLeft < 0 ? 'Deadline passed' : daysLeft === 0 ? 'Due today' : daysLeft === 1 ? 'Due tomorrow' : daysLeft + ' days left';
+      const deadlineTone = daysLeft <= 1 ? 'warn' : 'ok';
+      return `
+        <article class="assignment-card">
+          <div class="assignment-card-top">
+            <div><div class="assignment-subject">${escapeHtml(assignment.subject || 'Course work')}</div><h2>${escapeHtml(assignment.title)}</h2></div>
+            <span class="badge ${deadlineTone}">${deadlineLabel}</span>
+          </div>
+          <div class="assignment-deadline">Deadline: <b>${dueDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</b></div>
+          <button class="btn small primary" data-act="viewAssignment" data-arg="${facultyAssignments.indexOf(assignment)}">View assignment</button>
+        </article>`;
+    }).join('');
+    return `
+      <div class="row between assignment-heading"><div><h1>Daily assignments</h1><p class="muted">Your faculty’s active work and upcoming deadlines.</p></div><span class="badge">${assignments.length} active</span></div>
+      <div class="assignment-list">${assignmentCards || '<div class="card"><p class="muted">No assignments have been posted yet.</p></div>'}</div>`;
+  },
+
   // --- Faculty Views ---
   'f:mark': function () {
     const presentCount = classRoster.filter(student => student.present).length;
@@ -1875,7 +1924,8 @@ const PAGE_VIEWS = {
   'f:asg': function () {
     const rows = facultyAssignments.map((assignment, index) => createTableRow([
       assignment.title,
-      assignment.due,
+      assignment.subject || 'Course work',
+      new Date(assignment.due + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
       assignment.submissions,
       assignment.graded >= assignment.submissions ? createBadge('Approved', 'Graded') : createBadge('Pending'),
       `<button class="btn small" data-act="gradeAssignment" data-arg="${index}">Grade</button>`
@@ -1886,7 +1936,7 @@ const PAGE_VIEWS = {
         <h1>Assignments</h1>
         <button class="btn primary" data-act="createAssignment">Create assignment</button>
       </div>
-      ${createTableCard('Database Systems', ['Title', 'Due', 'Submissions', 'Status', ''], rows)}
+      ${createTableCard('Published assignments', ['Title', 'Course', 'Deadline', 'Submissions', 'Status', ''], rows)}
     `;
   },
 
@@ -1898,6 +1948,22 @@ const PAGE_VIEWS = {
   },
 
   // --- Admin Views ---
+  'a:asg': function () {
+    const rows = facultyAssignments.map((assignment, index) => createTableRow([
+      assignment.title,
+      assignment.subject || 'Course work',
+      new Date(assignment.due + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      `<button class="btn small" data-act="viewAssignment" data-arg="${index}">Preview</button>`
+    ]));
+    return `
+      <div class="row between">
+        <div><h1>Assignment management</h1><p class="muted">Publish work and deadlines for students.</p></div>
+        <button class="btn primary" data-act="createAssignment">Add assignment</button>
+      </div>
+      ${createTableCard('Published assignments', ['Title', 'Course', 'Deadline', ''], rows)}
+    `;
+  },
+
   'a:stu': function () {
     const query = appState.studentSearch.toLowerCase();
     const filtered = students.filter(student =>
@@ -2136,6 +2202,37 @@ function renderSlipHtml(tx) {
 const ACTIONS = {
   goTo: function (pageKey) {
     navigateTo(pageKey);
+  },
+
+  viewAssignment: function (indexStr) {
+    const assignment = facultyAssignments[Number(indexStr)];
+    if (!assignment) return;
+    const deadline = new Date(assignment.due + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    showModal({
+      title: assignment.title,
+      type: 'info',
+      text: 'Assignment details',
+      body: `<div class="assignment-detail"><p><b>Course:</b> ${escapeHtml(assignment.subject || 'Course work')}</p><p><b>Deadline:</b> ${deadline}</p><p>Complete the assigned work, check your answers, and submit it before the deadline.</p></div>`,
+      primary: 'Download assignment',
+      secondary: 'Close',
+      onPrimary: function () { ACTIONS.downloadAssignment(indexStr); }
+    });
+  },
+
+  downloadAssignment: function (indexStr) {
+    const assignment = facultyAssignments[Number(indexStr)];
+    if (!assignment) return;
+    const content = `Campus Connect Assignment\n\nTitle: ${assignment.title}\nCourse: ${assignment.subject || 'Course work'}\nDeadline: ${assignment.due}\n\nInstructions:\nComplete the assigned work and submit it before the deadline.`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = assignment.title.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '').toLowerCase() + '-assignment.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Assignment downloaded');
   },
 
   openResults: function (resultTab) {
@@ -2873,17 +2970,18 @@ const ACTIONS = {
   createAssignment: function () {
     showModal({
       title: 'Create assignment',
-      body: createField('asg-title', 'Title') + createField('asg-due', 'Due date', 'date') + '<div class="error-msg" id="auth-error"></div>',
+      body: createField('asg-title', 'Assignment title') + createField('asg-subject', 'Course / subject') + createField('asg-due', 'Deadline', 'date') + '<div class="error-msg" id="auth-error"></div>',
       primary: 'Publish',
       secondary: 'Cancel',
       onPrimary: function () {
         const title = getInputValue('asg-title').trim();
+        const subject = getInputValue('asg-subject').trim();
         const due = getInputValue('asg-due');
-        if (!title || !due) {
-          showInlineError('Enter a title and due date.');
+        if (!title || !subject || !due) {
+          showInlineError('Enter a title, course, and deadline.');
           return false;
         }
-        facultyAssignments.unshift({ title: title, due: due, submissions: 0, graded: 0 });
+        facultyAssignments.unshift({ title: title, subject: subject, due: due, submissions: 0, graded: 0 });
         renderApp();
         showToast('Assignment published');
       }
@@ -3131,15 +3229,22 @@ getElement('#role-select').onchange = function (event) {
 };
 
 getElement('#alerts-btn').onclick = function () {
+  const unread = notifications.filter(Boolean);
   showModal({
     title: 'Notifications',
     type: 'info',
-    text: '3 new',
-    body: '<p>Library hours extended for exams.</p><p>Operating Systems moved to Room A-102.</p><p>Leave L-104 was approved.</p>',
-    primary: 'Mark all read',
+    text: unread.length ? unread.length + ' new' : 'You’re all caught up',
+    body: unread.length
+      ? unread.map(function (notification) { return '<p>' + escapeHtml(notification) + '</p>'; }).join('')
+      : '<p class="muted">There are no unread notifications.</p>',
+    primary: unread.length ? 'Mark all read' : 'Done',
     secondary: 'Close',
     onPrimary: function () {
-      showToast('All notifications read');
+      if (unread.length) {
+        notifications = [];
+        appState.notificationsRead = true;
+        showToast('All notifications marked as read');
+      }
     }
   });
 };

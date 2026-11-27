@@ -2344,6 +2344,8 @@ const ACTIONS = {
     appState.loggedInRole = appState.role;
     appState.page = 'dash';
     appState.authScreen = null;
+    // Replay the welcome animation on every fresh student sign-in.
+    if (appState.role === 's') appState.mobileIntroSeen = false;
     saveSession(appState.role);
     renderApp();
     showToast('Login successful');

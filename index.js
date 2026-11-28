@@ -3253,7 +3253,7 @@ getElement('#menu-btn').onclick = function () {
 };
 
 getElement('#sidebar-backdrop').onclick = function () {
-  // Closing the drawer preserves the underlying route and scroll position.
+  // Closing the drawer preserves the underlying route and scroll position
   setMobileSidebarOpen(false);
 };
 
